@@ -1,5 +1,7 @@
-module github.com/GoLangWebSDK/rest
+module github.com/AstroSynapseLab/sdk/rest
 
 go 1.22.0
 
-require github.com/GoLangWebSDK/crud v0.0.0-20231221021800-f382b7b837ff
+require github.com/AstroSynapseLab/sdk/crud v0.0.1
+
+replace github.com/AstroSynapseLab/sdk/crud => ../crud

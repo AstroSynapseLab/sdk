@@ -3,8 +3,8 @@ package mws
 import (
 	"net/http"
 
-	"github.com/GoLangWebSDK/mws/jwt"
-	"github.com/GoLangWebSDK/mws/log"
+	"github.com/AstroSynapseLab/sdk/mws/jwt"
+	"github.com/AstroSynapseLab/sdk/mws/log"
 )
 
 func NewLog() func(next http.Handler) http.Handler {

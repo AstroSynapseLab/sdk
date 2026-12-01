@@ -73,15 +73,17 @@ func (router *Router) Controller(ctrl RestHandler) {
 }
 
 func (router *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	if router.HTTPHandler == nil {
-		router.HTTPHandler = router.Mux
+	handler := router.HTTPHandler
+
+	if handler == nil {
+		handler = router.Mux
 	}
 
 	if router.TrimSlash {
-		router.HTTPHandler = StripSlash(router.HTTPHandler)
+		handler = StripSlash(handler)
 	}
 
-	router.HTTPHandler.ServeHTTP(w, req)
+	handler.ServeHTTP(w, req)
 }
 
 func StripSlash(next http.Handler) http.Handler {

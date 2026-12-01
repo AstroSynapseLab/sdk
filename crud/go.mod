@@ -1,6 +1,6 @@
-module github.com/GoLangWebSDK/crud
+module github.com/AstroSynapseLab/sdk/crud
 
-go 1.20
+go 1.22.0
 
 require (
 	github.com/go-gormigrate/gormigrate/v2 v2.1.1

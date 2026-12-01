@@ -10,7 +10,7 @@ type Routes interface {
 }
 
 type RestHandler interface {
-	Run() Controller
+	Run()
 	Create(*Session)
 	Read(*Session)
 	ReadAll(*Session)

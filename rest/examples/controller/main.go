@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 func main() {
@@ -27,7 +27,7 @@ type UsersController struct {
 	rest.Controller
 }
 
-func (ctrl *UsersController) Run() rest.Controller {
+func (ctrl *UsersController) Run() {
 
 	// Custom mapping to GET /api/users
 	//
@@ -45,8 +45,6 @@ func (ctrl *UsersController) Run() rest.Controller {
 	// })
 
 	ctrl.Get("/", ctrl.ReadAll)
-
-	return ctrl.Controller
 }
 
 func NewUsersController(router *rest.Router) *UsersController {

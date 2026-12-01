@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 
-	"github.com/GoLangWebSDK/crud/database"
-	"github.com/GoLangWebSDK/crud/database/adapters"
-	"github.com/GoLangWebSDK/crud/orms/gorm"
+	"github.com/AstroSynapseLab/sdk/crud/database"
+	"github.com/AstroSynapseLab/sdk/crud/database/adapters"
+	"github.com/AstroSynapseLab/sdk/crud/orms/gorm"
 )
 
 type User struct {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 type PostsController struct {
@@ -17,7 +17,7 @@ func NewPostsController(router *rest.Router) *PostsController {
 	}
 }
 
-func (ctrl *PostsController) Run() rest.Controller {
+func (ctrl *PostsController) Run() {
 
 	ctrl.Post("/create", func(session *rest.Session) {
 		fmt.Println("Creating Post...")
@@ -132,6 +132,4 @@ func (ctrl *PostsController) Run() rest.Controller {
 
 		session.JsonResponse(http.StatusOK, jsonResponse)
 	})
-
-	return ctrl.Controller
 }

@@ -5,6 +5,9 @@ import (
 	"strings"
 )
 
+// compile time checks
+var _ RestHandler = Controller{}
+
 type RestController struct {
 	Router *Router
 }
@@ -16,27 +19,27 @@ func NewController(router *Router) RestController {
 	return ctrl
 }
 
-func (ctrl *RestController) Get(path string, handler HandlerFunc) {
+func (ctrl RestController) Get(path string, handler HandlerFunc) {
 	GetPath := ctrl.buildPath("GET", path)
 	ctrl.createHandler(GetPath, handler)
 }
 
-func (ctrl *RestController) Post(path string, handler func(session *Session)) {
+func (ctrl RestController) Post(path string, handler func(session *Session)) {
 	PostPath := ctrl.buildPath("POST", path)
 	ctrl.createHandler(PostPath, handler)
 }
 
-func (ctrl *RestController) Put(path string, handler func(session *Session)) {
+func (ctrl RestController) Put(path string, handler func(session *Session)) {
 	PutPath := ctrl.buildPath("PUT", path)
 	ctrl.createHandler(PutPath, handler)
 }
 
-func (ctrl *RestController) Delete(path string, handler func(session *Session)) {
+func (ctrl RestController) Delete(path string, handler func(session *Session)) {
 	DeletePath := ctrl.buildPath("DELETE", path)
 	ctrl.createHandler(DeletePath, handler)
 }
 
-func (ctrl *RestController) createHandler(path string, handler func(session *Session)) {
+func (ctrl RestController) createHandler(path string, handler func(session *Session)) {
 	h := func(w http.ResponseWriter, r *http.Request) {
 		handler(NewSession(r, w))
 	}
@@ -44,7 +47,7 @@ func (ctrl *RestController) createHandler(path string, handler func(session *Ses
 	ctrl.Router.Mux.HandleFunc(path, h)
 }
 
-func (ctrl *RestController) buildPath(method string, path string) string {
+func (ctrl RestController) buildPath(method string, path string) string {
 	route := method + " " + path
 
 	if ctrl.Router.TrimSlash && path != "/" {
@@ -104,9 +107,7 @@ func (ctrl Controller) createHandler(path string, handler func(session *Session)
 	ctrl.Router.CurrentRoute.SubRouter.HandleFunc(path, h)
 }
 
-func (ctrl Controller) Run() Controller {
-	return ctrl
-}
+func (ctrl Controller) Run() {}
 
 func (ctrl Controller) Create(session *Session) {}
 

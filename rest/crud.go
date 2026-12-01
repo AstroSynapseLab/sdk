@@ -3,21 +3,26 @@ package rest
 import (
 	"net/http"
 
-	"github.com/GoLangWebSDK/crud"
+	"github.com/AstroSynapseLab/sdk/crud"
 )
 
-type CRUDController[T any] struct {
+// compile time checks
+var _ RestHandler = CRUD[any]{}
+var _ RestHandler = (*CRUD[any])(nil)
+
+type CRUD[T any] struct {
 	Controller
 	Repository crud.Repository[T]
 }
 
-func NewCRUDController[T any](repo crud.Repository[T]) *CRUDController[T] {
-	return &CRUDController[T]{
+func NewCRUDController[T any](router *Router, repo crud.Repository[T]) CRUD[T] {
+	return CRUD[T]{
+		Controller: New(router),
 		Repository: repo,
 	}
 }
 
-func (ctrl *CRUDController[T]) Create(session *Session) {
+func (ctrl CRUD[T]) Create(session *Session) {
 	var record T
 
 	err := session.JsonDecode(&record)
@@ -35,7 +40,7 @@ func (ctrl *CRUDController[T]) Create(session *Session) {
 	session.JsonResponse(http.StatusCreated, newRecord)
 }
 
-func (ctrl *CRUDController[T]) ReadAll(session *Session) {
+func (ctrl CRUD[T]) ReadAll(session *Session) {
 	records, err := ctrl.Repository.ReadAll()
 	if err != nil {
 		session.SetStatus(http.StatusInternalServerError)
@@ -45,7 +50,7 @@ func (ctrl *CRUDController[T]) ReadAll(session *Session) {
 	session.JsonResponse(http.StatusOK, records)
 }
 
-func (ctrl *CRUDController[T]) Read(session *Session) {
+func (ctrl CRUD[T]) Read(session *Session) {
 	record, err := ctrl.Repository.Read(session.GetID())
 	if err != nil {
 		session.JsonResponse(http.StatusNotFound, nil)
@@ -55,7 +60,7 @@ func (ctrl *CRUDController[T]) Read(session *Session) {
 	session.JsonResponse(http.StatusOK, record)
 }
 
-func (ctrl *CRUDController[T]) Update(session *Session) {
+func (ctrl CRUD[T]) Update(session *Session) {
 	var record T
 
 	err := session.JsonDecode(&record)
@@ -73,7 +78,7 @@ func (ctrl *CRUDController[T]) Update(session *Session) {
 	session.JsonResponse(http.StatusOK, updatedRecord)
 }
 
-func (ctrl *CRUDController[T]) Destroy(session *Session) {
+func (ctrl CRUD[T]) Destroy(session *Session) {
 	err := ctrl.Repository.Delete(session.GetID())
 	if err != nil {
 		session.Response.WriteHeader(http.StatusInternalServerError)

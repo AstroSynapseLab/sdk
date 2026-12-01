@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/rest"
 
 	"fmt"
 	"net/http"

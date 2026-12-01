@@ -3,7 +3,7 @@ package adapters
 import (
 	"fmt"
 
-	"github.com/GoLangWebSDK/crud/database"
+	"github.com/AstroSynapseLab/sdk/crud/database"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )

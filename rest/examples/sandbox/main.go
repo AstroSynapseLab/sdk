@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 func main() {

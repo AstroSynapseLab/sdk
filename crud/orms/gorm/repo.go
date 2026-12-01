@@ -4,8 +4,8 @@ package gorm
 import (
 	"fmt"
 
-	"github.com/GoLangWebSDK/crud"
-	"github.com/GoLangWebSDK/crud/database"
+	"github.com/AstroSynapseLab/sdk/crud"
+	"github.com/AstroSynapseLab/sdk/crud/database"
 	"gorm.io/gorm"
 )
 

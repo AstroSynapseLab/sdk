@@ -3,8 +3,8 @@ package main
 import (
 	"net/http"
 
-	"github.com/GoLangWebSDK/mws"
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/mws"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 func main() {

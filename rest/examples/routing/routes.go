@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 type Routes struct{}

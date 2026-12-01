@@ -3,7 +3,7 @@ package adapters
 import (
 	"fmt"
 
-	"github.com/GoLangWebSDK/crud/database"
+	"github.com/AstroSynapseLab/sdk/crud/database"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
@@ -44,8 +44,8 @@ func (adapter *SQLite) Gorm() *gorm.DB {
 }
 
 func (adapter *SQLite) open() gorm.Dialector {
-	var dsn string
-	if adapter.config.DSN == "" {
+	dsn := adapter.config.DSN
+	if dsn == "" {
 		dsn = adapter.config.DBName
 	}
 	return sqlite.Open(dsn)

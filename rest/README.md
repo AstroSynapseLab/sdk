@@ -6,11 +6,11 @@ REST Module allows you to quickly build controller based RESTfull API. It's buil
 ## Quick Start
 Quick example demonstrates how you can simply turn any struct into a rest controller by embbeding the base `rest.Controller` struct. The embbeding implements the `RestHandler` interface with the CRUD methods that are mapped to the request paths. To implement custom CRUD handlers just overwrite the interface methods like in the example.
 
-Checkout the [examples](https://github.com/GoLangWebSDK/rest/tree/master/examples) for more working examples.
+Checkout the [examples](https://github.com/AstroSynapseLab/sdk/tree/master/rest/examples) for more working examples.
 
 ### Install
 ```shell
-go get github.com/GoLangWebSDK/rest
+go get github.com/AstroSynapseLab/sdk/rest
 ```
 
 ### Usage
@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 func main() {
@@ -121,7 +121,7 @@ Base controller is the defualt implementation of the `RestHandler` interface.
 
 ```go
 type RestHandler interface {
-	Run() Controller
+	Run()
 	Create(*Session)
 	Read(*Session)
 	ReadAll(*Session)
@@ -146,8 +146,7 @@ func NewUsersController(router *rest.Router) *UsersController {
 }
 
 // Executes before any of the default methods
-func (ctrl *UsersController) Run() Controller {
-	return ctrl.Controller
+func (ctrl *UsersController) Run() {
 }
 
 // Mapped to GET /api/users
@@ -176,7 +175,7 @@ func (ctrl *UsersController) Destroy(ctx *rest.Context) {
 }
 
 ```
-Use custom routing and methods by using 'Run() Controller' to specify custom routes, handlers and overwrite the default handlers. 
+Use custom routing and methods by using 'Run()' to specify custom routes, handlers and overwrite the default handlers. 
 
 ```go
 
@@ -190,10 +189,8 @@ func NewUsersController() *UsersController {
 	}
 }
 
-func (ctrl *UsersController) Run() Controller {
+func (ctrl *UsersController) Run() {
 	ctrl.Get("/", GetUser)
-	
-	return ctrl.Controller
 }
 
 func (ctrl *UsersController) GetUser(ctx *rest.Context) {
@@ -201,7 +198,7 @@ func (ctrl *UsersController) GetUser(ctx *rest.Context) {
 }
 ```
 The `Run()` method is inspired by ruby sinatra framework that allows you to define your routing in a more DSL way.
-Build your API using only `Run() Controller` method and the Get, Post, Put and Delete handlers.
+Build your API using only `Run()` method and the Get, Post, Put and Delete handlers.
 
 ```go
 
@@ -215,7 +212,7 @@ func NewUsersController() *UsersController {
 	}
 }
 
-func (ctrl *UsersController) Run() Controller {
+func (ctrl *UsersController) Run() {
 	ctrl.Get("/", func(session *rest.Session) {
 		fmt.Println("UsersController::GetUsers")
 	})
@@ -235,8 +232,6 @@ func (ctrl *UsersController) Run() Controller {
 	ctrl.Delete("/{id}", func(session *rest.Session) {
 		fmt.Println("UsersController::DeleteUser")
 	})
-
-	return ctrl.Controller
 }
 ```
 ## Routing
@@ -342,7 +337,7 @@ Ie. `app.go`:
 import (
 	"fmt"
 
-	"github.com/GoLangWebSDK/rest"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 type Routes struct{}

@@ -38,8 +38,8 @@ func (route *Route) Map() {
 		route.FinalPath = route.PathPrefix + route.Path
 	}
 
-	ctrl := route.Handler.Run()
-	mappedPaths := ctrl.Router.CurrentRoute.mappedPaths
+	route.Handler.Run()
+	mappedPaths := route.mappedPaths
 
 	// POST
 	PostPath := "POST " + route.FinalPath
