@@ -3,7 +3,7 @@ package adapters
 import (
 	"fmt"
 
-	"github.com/AstroSynapseLab/sdk/db/database"
+	"github.com/AstroSynapseLab/sdk/db"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

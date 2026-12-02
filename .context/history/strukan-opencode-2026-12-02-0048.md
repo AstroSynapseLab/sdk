@@ -53,3 +53,73 @@ Reworked `AstroSynapseLab/sdk` into four independent Go modules with a root work
 - Documentation branch: `docs/readmes`.
 - PR #1 merged into `master`.
 - Local `master`/`origin/master` may need a fetch/pull to pick up the merge commit.
+
+---
+
+## Update — CRUD/DB/ORM split and build stabilization (branch `new-crud`)
+
+The module structure below supersedes the earlier four-module layout.
+
+### Current module layout
+
+```text
+crud/       Repository[T] interface + ORM-agnostic HTTP Controller[T]
+db/         DB config/options, Database, and sqlite/postgres/mysql adapters
+orm/        GORM implementation under orm/gorm
+rest/       Router, Controller, Session only
+mws/        middleware helpers
+socket/     WebSocket server/session helpers
+examples/   separate examples module
+```
+
+Root `go.work` uses all seven modules: `crud`, `db`, `orm`, `rest`, `mws`, `socket`, `examples`.
+
+### CRUD design
+
+- `crud/repo.go` now contains only the `Repository[T]` interface.
+- `crud/controller.go` depends only on `Repository[T]`:
+  `Controller[T]` embeds `rest.Controller` and is ORM-agnostic.
+- The `ORM` interface was removed from `crud`; the controller does not need it.
+- `crud.NewController` does not need an explicit type argument: type inference works because interface inference is enabled for Go 1.21+ (modules target Go 1.22.0).
+- Design notes for later:
+  - A concrete ORM-backed base repo should be named separately (e.g. `BaseRepository[T]`) if it is added to `crud`.
+  - The ORM contract belongs in `orm`, not `crud`.
+  - `db` should remain connection/config only and should not be passed into the repository constructor.
+
+### DB/ORM layout
+
+- `db` module root package is `database` (module path `github.com/AstroSynapseLab/sdk/db`).
+- `db` still contains GORM-specific types today; making it fully ORM-agnostic is future work.
+- GORM-specific repository, migrator, and seeder live under `orm/gorm`.
+- `orm/go.mod` requires `db` and `crud`; `crud` does not depend on `db` or `orm`.
+- Examples were moved out of library modules into the `examples` module to avoid `crud -> orm -> crud` dependency cycles.
+
+### Build fixes
+
+- Fixed `db` imports to use module root `github.com/AstroSynapseLab/sdk/db`.
+- Fixed `orm/gorm` imports to use `sdk/db` and `sdk/crud`.
+- Fixed example imports to use `sdk/db`, `sdk/db/adapters`, and `sdk/orm/gorm`.
+- Added `examples/go.mod` and `examples/go.sum`.
+- Removed stale `crud` dependencies from `db` and `mws`; added the required `crud` dependency to `orm`.
+
+### Verification
+
+- `go build ./...` passed in all seven modules:
+
+```text
+crud     exit 0
+db       exit 0
+orm      exit 0
+rest     exit 0
+mws      exit 0
+socket   exit 0
+examples exit 0
+```
+
+- No tests or formatting were run for this step.
+
+### Current state
+
+- Branch: `new-crud`.
+- Changes are uncommitted.
+- Next step: commit on `new-crud` and merge into `dev`.

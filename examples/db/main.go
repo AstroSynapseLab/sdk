@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 
-	"github.com/AstroSynapseLab/sdk/db/database"
-	"github.com/AstroSynapseLab/sdk/db/database/adapters"
-	"github.com/AstroSynapseLab/sdk/db/orms/gorm"
+	"github.com/AstroSynapseLab/sdk/db"
+	"github.com/AstroSynapseLab/sdk/db/adapters"
+	"github.com/AstroSynapseLab/sdk/orm/gorm"
 )
 
 type User struct {
@@ -33,4 +33,3 @@ func main() {
 		fmt.Println(user)
 	}
 }
-

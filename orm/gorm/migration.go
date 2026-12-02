@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/AstroSynapseLab/sdk/db/database"
+	"github.com/AstroSynapseLab/sdk/db"
 	"github.com/go-gormigrate/gormigrate/v2"
 	"gorm.io/gorm"
 )

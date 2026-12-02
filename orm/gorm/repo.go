@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/AstroSynapseLab/sdk/crud"
-	"github.com/AstroSynapseLab/sdk/db/database"
+	"github.com/AstroSynapseLab/sdk/db"
 	"gorm.io/gorm"
 )
 

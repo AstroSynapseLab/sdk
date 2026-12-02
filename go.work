@@ -3,7 +3,9 @@ go 1.22.0
 use (
 	./crud
 	./db
+	./orm
 	./rest
 	./mws
 	./socket
+	./examples
 )

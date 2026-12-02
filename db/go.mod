@@ -21,7 +21,3 @@ require (
 	golang.org/x/crypto v0.14.0 // indirect
 	golang.org/x/text v0.13.0 // indirect
 )
-
-require github.com/AstroSynapseLab/sdk/crud v0.0.1
-
-replace github.com/AstroSynapseLab/sdk/crud => ../crud
