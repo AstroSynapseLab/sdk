@@ -1,28 +1,28 @@
-package rest
+package crud
 
 import (
 	"net/http"
 
-	"github.com/AstroSynapseLab/sdk/crud"
+	"github.com/AstroSynapseLab/sdk/rest"
 )
 
 // compile time checks
-var _ RestHandler = CRUD[any]{}
-var _ RestHandler = (*CRUD[any])(nil)
+var _ rest.RestHandler = Controller[any]{}
+var _ rest.RestHandler = (*Controller[any])(nil)
 
-type CRUD[T any] struct {
-	Controller
-	Repository crud.Repository[T]
+type Controller[T any] struct {
+	rest.Controller
+	Repository Repository[T]
 }
 
-func NewCRUDController[T any](router *Router, repo crud.Repository[T]) CRUD[T] {
-	return CRUD[T]{
-		Controller: New(router),
+func NewController[T any](router *rest.Router, repo Repository[T]) Controller[T] {
+	return Controller[T]{
+		Controller: rest.New(router),
 		Repository: repo,
 	}
 }
 
-func (ctrl CRUD[T]) Create(session *Session) {
+func (ctrl Controller[T]) Create(session *rest.Session) {
 	var record T
 
 	err := session.JsonDecode(&record)
@@ -40,7 +40,7 @@ func (ctrl CRUD[T]) Create(session *Session) {
 	session.JsonResponse(http.StatusCreated, newRecord)
 }
 
-func (ctrl CRUD[T]) ReadAll(session *Session) {
+func (ctrl Controller[T]) ReadAll(session *rest.Session) {
 	records, err := ctrl.Repository.ReadAll()
 	if err != nil {
 		session.SetStatus(http.StatusInternalServerError)
@@ -50,7 +50,7 @@ func (ctrl CRUD[T]) ReadAll(session *Session) {
 	session.JsonResponse(http.StatusOK, records)
 }
 
-func (ctrl CRUD[T]) Read(session *Session) {
+func (ctrl Controller[T]) Read(session *rest.Session) {
 	record, err := ctrl.Repository.Read(session.GetID())
 	if err != nil {
 		session.JsonResponse(http.StatusNotFound, nil)
@@ -60,7 +60,7 @@ func (ctrl CRUD[T]) Read(session *Session) {
 	session.JsonResponse(http.StatusOK, record)
 }
 
-func (ctrl CRUD[T]) Update(session *Session) {
+func (ctrl Controller[T]) Update(session *rest.Session) {
 	var record T
 
 	err := session.JsonDecode(&record)
@@ -78,7 +78,7 @@ func (ctrl CRUD[T]) Update(session *Session) {
 	session.JsonResponse(http.StatusOK, updatedRecord)
 }
 
-func (ctrl CRUD[T]) Destroy(session *Session) {
+func (ctrl Controller[T]) Destroy(session *rest.Session) {
 	err := ctrl.Repository.Delete(session.GetID())
 	if err != nil {
 		session.Response.WriteHeader(http.StatusInternalServerError)

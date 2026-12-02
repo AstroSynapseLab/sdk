@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 
-	"github.com/AstroSynapseLab/sdk/crud/database"
-	"github.com/AstroSynapseLab/sdk/crud/database/adapters"
-	"github.com/AstroSynapseLab/sdk/crud/orms/gorm"
+	"github.com/AstroSynapseLab/sdk/db/database"
+	"github.com/AstroSynapseLab/sdk/db/database/adapters"
+	"github.com/AstroSynapseLab/sdk/db/orms/gorm"
 )
 
 type User struct {
