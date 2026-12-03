@@ -10,7 +10,7 @@ Check out the [examples](https://github.com/AstroSynapseLab/sdk/tree/master/rest
 
 ### Install
 ```shell
-go get github.com/AstroSynapseLab/sdk/rest@v0.0.1
+go get github.com/AstroSynapseLab/sdk/rest@v0.0.2
 ```
 
 ### Usage

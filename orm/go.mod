@@ -3,7 +3,7 @@ module github.com/AstroSynapseLab/sdk/orm
 go 1.22.0
 
 require (
-	github.com/AstroSynapseLab/sdk/db v0.0.1
+	github.com/AstroSynapseLab/sdk/db v0.0.2
 	github.com/go-gormigrate/gormigrate/v2 v2.1.1
 	gorm.io/driver/mysql v1.5.2
 	gorm.io/driver/postgres v1.5.4
@@ -12,7 +12,7 @@ require (
 )
 
 require (
-	github.com/AstroSynapseLab/sdk/rest v0.0.1 // indirect
+	github.com/AstroSynapseLab/sdk/rest v0.0.2 // indirect
 	github.com/go-sql-driver/mysql v1.7.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20221227161230-091c0ba34f0a // indirect
@@ -26,7 +26,7 @@ require (
 
 replace github.com/AstroSynapseLab/sdk/db => ../db
 
-require github.com/AstroSynapseLab/sdk/crud v0.0.1
+require github.com/AstroSynapseLab/sdk/crud v0.0.2
 
 replace github.com/AstroSynapseLab/sdk/crud => ../crud
 

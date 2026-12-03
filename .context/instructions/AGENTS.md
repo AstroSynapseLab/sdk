@@ -54,7 +54,7 @@ cd examples && go build ./...
 ## Current design notes
 
 - `crud` contains the ORM-agnostic `Repository[T]` interface and `Controller[T]`. It must not depend on `db` or `orm`.
-- `db` owns database configuration, options, and adapters. It should remain ORM-agnostic.
+- `db` owns database configuration, options, adapters, and generic migration/seeder contracts. It must not import an ORM; adapters use `database/sql`.
 - `orm` owns ORM integration; GORM currently lives under `orm/gorm`.
 - `rest` contains router/controller/session primitives only.
 - `examples` is a separate module so examples do not create dependency cycles.

@@ -123,3 +123,61 @@ examples exit 0
 - Branch: `new-crud`.
 - Changes are uncommitted.
 - Next step: commit on `new-crud` and merge into `dev`.
+
+---
+
+## Update — DB/ORM refactor (branch `new-db`)
+
+### Decisions
+
+- Chose **Option C** for `db`: adapters open connections with `database/sql`; GORM lives only in `orm/gorm`.
+- Rejected Option A (DSN-only adapters) because adapters should still own connections and lifecycle.
+- Rejected Option B (GORM inside `db`) because adapters would not be ORM-agnostic.
+- Kept the migration/seeder contracts in `db` as generic interfaces. `Migrations()` returns `[]interface{}`; `orm/gorm` type-switches values to `*gormigrate.Migration`.
+- Migrations run with GORM transactions because `gormigrate` passes `tx *gorm.DB` to the callbacks.
+- Seeders use an opaque `engine any` parameter. `db` passes it through; `orm/gorm` supplies `*gorm.DB`; seeder implementations cast it.
+
+### `db` changes
+
+- Package renamed from `database` to `db`; import path is unchanged.
+- Adapter interface is now `Driver()`, `DB() *sql.DB`, `Ping(ctx)`, `Close()`.
+- `Database` holds `Driver`, `Conn *sql.DB`, `Migrations`, and `Seeder`; `Init/Migrate/Seed` return errors and nil-guard missing implementations.
+- Adapters:
+  - SQLite uses `mattn/go-sqlite3` (driver `sqlite3`, cgo).
+  - MySQL uses `go-sql-driver/mysql` (driver `mysql`, default port 3306).
+  - Postgres uses `jackc/pgx/v5/stdlib` (driver `pgx`, default port 5432).
+- Constructors validate config and ping the database, returning wrapped errors.
+- Fixed `WithConfig` to copy the config instead of rebinding a local pointer.
+- Fixed the MySQL DSN bug and the missing default ports.
+- Removed all GORM and gormigrate imports from `db`.
+
+### `orm` changes
+
+- Added `gorm.Open(database *db.Database) (*gorm.DB, error)`, which wraps the existing `*sql.DB` via `Conn` on each GORM dialector.
+- `NewRepository`, `NewGormMigrator`, and `NewGormSeeder` take `*db.Database` and return errors.
+- `GormMigrator` implements `db.Migrator`; `AddMigrations` accepts `[]interface{}` and collects unsupported types as `Run()` errors.
+- `GormSeeder` implements `db.ORMSeeder`.
+- GORM drivers are direct `orm` requirements; added a local `rest` replace so `GOWORK=off` builds do not pull the published cycle.
+
+### Deferred work
+
+- `gorm.Open` is still called once per repository/migrator/seeder. It reuses the same `*sql.DB` pool but repeats ping/version initialization and creates separate callback registries. Future change: open once and pass `*gorm.DB` into constructors.
+- Existing `GormMigrator` follow-ups: `Run()` still prints errors with `fmt.Printf`; `migrateModels` shares one `stmt` across rollback closures and parses `&model` (pointer to interface).
+- `GormSeeder.Run` skips non-`ErrRecordNotFound` lookup errors.
+
+### Style rule
+
+- Added to `AGENTS.md`: no single-letter identifiers for variables, parameters, receivers, or loop indices. A repo-wide sweep was applied.
+
+### Verification
+
+- `crud`, `db`, `orm`, `rest`, `mws`, `socket`, and `examples` all pass `go build ./...`.
+- `db` and `orm` also pass `GOWORK=off go build ./...`.
+- No GORM references remain under `db/`.
+- Examples were updated to the current API; `db/README.md` was added and the root `README.md` was updated.
+
+### Current state
+
+- Branch: `new-db`.
+- Documentation added and committed.
+- Library modules tagged `v0.0.2` (`crud`, `db`, `orm`, `rest`, `mws`, `socket`); `examples` is not tagged.

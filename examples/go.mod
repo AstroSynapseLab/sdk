@@ -3,11 +3,11 @@ module github.com/AstroSynapseLab/sdk/examples
 go 1.22.0
 
 require (
-	github.com/AstroSynapseLab/sdk/crud v0.0.1
-	github.com/AstroSynapseLab/sdk/db v0.0.1
-	github.com/AstroSynapseLab/sdk/mws v0.0.1
-	github.com/AstroSynapseLab/sdk/orm v0.0.1
-	github.com/AstroSynapseLab/sdk/rest v0.0.1
+	github.com/AstroSynapseLab/sdk/crud v0.0.2
+	github.com/AstroSynapseLab/sdk/db v0.0.2
+	github.com/AstroSynapseLab/sdk/mws v0.0.2
+	github.com/AstroSynapseLab/sdk/orm v0.0.2
+	github.com/AstroSynapseLab/sdk/rest v0.0.2
 )
 
 require (

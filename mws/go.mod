@@ -2,6 +2,6 @@ module github.com/AstroSynapseLab/sdk/mws
 
 go 1.22.0
 
-require github.com/AstroSynapseLab/sdk/rest v0.0.1
+require github.com/AstroSynapseLab/sdk/rest v0.0.2
 
 replace github.com/AstroSynapseLab/sdk/rest => ../rest
