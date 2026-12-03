@@ -1,4 +1,4 @@
-SDK
+Astro Synapse SDK
 ---
 
 AstroSynapseLab SDK is a collection of reusable Go modules for building web services. Each module lives in its own directory with its own `go.mod`, so you only pull in what you need.
