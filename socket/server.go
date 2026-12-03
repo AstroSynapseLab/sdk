@@ -60,8 +60,8 @@ func NewServer(agent SocketAgent, opts ...ServerOptions) *Server {
 	server.upgrader = websocket.Upgrader{
 		ReadBufferSize:  options.ReadBufferSize,
 		WriteBufferSize: options.WriteBufferSize,
-		CheckOrigin: func(r *http.Request) bool {
-			origin := r.Header.Get("Origin")
+		CheckOrigin: func(request *http.Request) bool {
+			origin := request.Header.Get("Origin")
 			if origin == "" {
 				return true
 			}
@@ -77,13 +77,13 @@ func NewServer(agent SocketAgent, opts ...ServerOptions) *Server {
 	return server
 }
 
-func (server *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	socket, err := server.upgrader.Upgrade(w, r, nil)
+func (server *Server) ServeHTTP(response http.ResponseWriter, request *http.Request) {
+	socket, err := server.upgrader.Upgrade(response, request, nil)
 	if err != nil {
 		return
 	}
 
-	ctx, cancel := context.WithCancel(r.Context())
+	ctx, cancel := context.WithCancel(request.Context())
 	defer cancel()
 
 	conn := NewConnection(server, socket, cancel)

@@ -1,6 +1,6 @@
-package database
+package db
 
-type DatabaseOptions func (*DBConfig)
+type DatabaseOptions func(*DBConfig)
 
 func WithDSN(dsn string) DatabaseOptions {
 	return func(config *DBConfig) {
@@ -40,6 +40,7 @@ func WithDBPort(dbPort int) DatabaseOptions {
 
 func WithConfig(config *DBConfig) DatabaseOptions {
 	return func(cnf *DBConfig) {
-		cnf = config
+		*cnf = *config
 	}
 }
+

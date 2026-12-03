@@ -9,34 +9,54 @@ import (
 	"gorm.io/gorm"
 )
 
-var _ database.Migrator = (*GormMigrator)(nil)
+var _ db.Migrator = (*GormMigrator)(nil)
 
 type GormMigrator struct {
 	DB         *gorm.DB
 	Migrations []*gormigrate.Migration
 	Models     []interface{}
+	problems   []error
 }
 
-func NewGormMigrator(db *database.Database) *GormMigrator {
-	migrations := &GormMigrator{
-		DB: db.Adapter.Gorm(),
+func NewGormMigrator(database *db.Database) (*GormMigrator, error) {
+	db, err := Open(database)
+	if err != nil {
+		return nil, err
 	}
 
-	migrations.Models = append(migrations.Models, &DBSeeder{})
+	migrator := &GormMigrator{
+		DB: db,
+	}
 
-	return migrations
+	migrator.Models = append(migrator.Models, &DBSeeder{})
+
+	return migrator, nil
 }
 
-func (migrator *GormMigrator) AddMigrations(migrations database.Migrations) {
-	migrator.Migrations = append(migrator.Migrations, migrations.GormMigrations()...)
+func (migrator *GormMigrator) AddMigrations(migrations db.Migrations) {
 	migrator.Models = append(migrator.Models, migrations.Models()...)
+
+	for _, item := range migrations.Migrations() {
+		switch migration := item.(type) {
+		case *gormigrate.Migration:
+			migrator.Migrations = append(migrator.Migrations, migration)
+		case gormigrate.Migration:
+			migrator.Migrations = append(migrator.Migrations, &migration)
+		default:
+			migrator.problems = append(migrator.problems, fmt.Errorf("orm/gorm: unsupported migration type %T", item))
+		}
+	}
 }
 
 func (migrator *GormMigrator) AddModels(models []interface{}) {
-	migrator.Models = append(migrator.Models, models)
+	migrator.Models = append(migrator.Models, models...)
 }
 
 func (migrator *GormMigrator) Run() error {
+	if err := errors.Join(migrator.problems...); err != nil {
+		return err
+	}
+
 	if err := migrator.migrateModels(); err != nil {
 		fmt.Printf("Failed to migrate models: %s\n", err)
 		return err

@@ -1,53 +1,65 @@
 package adapters
 
 import (
+	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/AstroSynapseLab/sdk/db"
-	"gorm.io/driver/sqlite"
-	"gorm.io/gorm"
+	_ "github.com/mattn/go-sqlite3"
 )
 
-var _ database.Adapter = (*SQLite)(nil)
+var _ db.Adapter = (*SQLite)(nil)
 
 type SQLite struct {
-	config *database.DBConfig
-	gorm   *gorm.DB
+	config *db.DBConfig
+	conn   *sql.DB
 }
 
-func NewSQLite(options ...database.DatabaseOptions) *SQLite {
+func NewSQLite(options ...db.DatabaseOptions) (*SQLite, error) {
 	adapter := &SQLite{
-		config: &database.DBConfig{},
+		config: &db.DBConfig{},
 	}
 
 	for _, option := range options {
 		option(adapter.config)
 	}
+	adapter.config.Driver = db.SQLite
 
-	if adapter.config.DSN == "" && adapter.config.DBName == "" {
-		fmt.Println("Missing DSN or database configuration for SQLite adapter.")
-		return nil
-	}
-
-	gorm, err := gorm.Open(adapter.open(), &gorm.Config{})
-	if err != nil {
-		fmt.Println("Failed to open SQLite database:", err)
-		return nil
-	}
-
-	adapter.gorm = gorm
-	return adapter
-}
-
-func (adapter *SQLite) Gorm() *gorm.DB {
-	return adapter.gorm
-}
-
-func (adapter *SQLite) open() gorm.Dialector {
 	dsn := adapter.config.DSN
 	if dsn == "" {
 		dsn = adapter.config.DBName
 	}
-	return sqlite.Open(dsn)
+	if dsn == "" {
+		return nil, errors.New("sqlite: missing DSN or DBName")
+	}
+
+	conn, err := sql.Open("sqlite3", dsn)
+	if err != nil {
+		return nil, fmt.Errorf("sqlite: open database: %w", err)
+	}
+	if err := conn.PingContext(context.Background()); err != nil {
+		conn.Close()
+		return nil, fmt.Errorf("sqlite: ping database: %w", err)
+	}
+
+	adapter.conn = conn
+	return adapter, nil
 }
 
+func (adapter *SQLite) Driver() db.Driver {
+	return db.SQLite
+}
+
+func (adapter *SQLite) DB() *sql.DB {
+	return adapter.conn
+}
+
+func (adapter *SQLite) Ping(ctx context.Context) error {
+	return adapter.conn.PingContext(ctx)
+}
+
+func (adapter *SQLite) Close() error {
+	return adapter.conn.Close()
+}

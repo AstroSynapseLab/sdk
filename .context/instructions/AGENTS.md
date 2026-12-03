@@ -46,6 +46,11 @@ cd examples && go build ./...
 - Tests and formatting only when explicitly requested.
 - Do not commit, merge, push, or tag unless the user explicitly asks.
 
+## Code style
+
+- Never use single-letter identifiers for variables, parameters, receivers, or loop indices. Use descriptive names instead: `database`, `adapter`, `migrator`, `connection`, `index`, etc.
+- This includes method receivers: write `func (database *Database) Run()`, not `func (d *Database) Run()`.
+
 ## Current design notes
 
 - `crud` contains the ORM-agnostic `Repository[T]` interface and `Controller[T]`. It must not depend on `db` or `orm`.

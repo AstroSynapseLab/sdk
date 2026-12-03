@@ -1,36 +1,57 @@
-package database
+package db
 
+import (
+	"context"
+	"database/sql"
+)
 
 type Database struct {
-	Adapter 	 Adapter
+	Driver     Driver
+	Conn       *sql.DB
 	Migrations Migrator
-	Seeder 		 ORMSeeder
+	Seeder     ORMSeeder
 }
 
 func New(adapter Adapter) *Database {
 	return &Database{
-		Adapter: adapter,
+		Driver: adapter.Driver(),
+		Conn:   adapter.DB(),
 	}
 }
 
-func (db *Database)Init() {
-	db.Migrations.Run()
-	db.Seeder.Run()	
+func (database *Database) Ping(ctx context.Context) error {
+	return database.Conn.PingContext(ctx)
 }
 
-func (db *Database)AddSeeder(seeder ORMSeeder) {
-	db.Seeder = seeder
+func (database *Database) Close() error {
+	return database.Conn.Close()
 }
 
-func (db *Database)Seed() {
-	db.Seeder.Run()
+func (database *Database) Init() error {
+	if err := database.Migrate(); err != nil {
+		return err
+	}
+	return database.Seed()
 }
 
-func (db *Database)AddMigrations(migrator Migrator) {
-	db.Migrations = migrator
+func (database *Database) AddMigrations(migrator Migrator) {
+	database.Migrations = migrator
 }
 
-func (db *Database)Migrate() {
-	db.Migrations.Run()
+func (database *Database) Migrate() error {
+	if database.Migrations == nil {
+		return nil
+	}
+	return database.Migrations.Run()
 }
 
+func (database *Database) AddSeeder(seeder ORMSeeder) {
+	database.Seeder = seeder
+}
+
+func (database *Database) Seed() error {
+	if database.Seeder == nil {
+		return nil
+	}
+	return database.Seeder.Run()
+}

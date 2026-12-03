@@ -1,11 +1,20 @@
-package database
+package db
 
 import (
-	"github.com/go-gormigrate/gormigrate/v2"
-	"gorm.io/gorm"
+	"context"
+	"database/sql"
+)
+
+type Driver string
+
+const (
+	SQLite   Driver = "sqlite"
+	Postgres Driver = "postgres"
+	MySQL    Driver = "mysql"
 )
 
 type DBConfig struct {
+	Driver Driver
 	DSN    string
 	DBName string
 	DBUser string
@@ -15,7 +24,10 @@ type DBConfig struct {
 }
 
 type Adapter interface {
-	Gorm() *gorm.DB
+	Driver() Driver
+	DB() *sql.DB
+	Ping(ctx context.Context) error
+	Close() error
 }
 
 type Migrator interface {
@@ -26,16 +38,16 @@ type Migrator interface {
 
 type Migrations interface {
 	Models() []interface{}
-	GormMigrations() []*gormigrate.Migration
+	Migrations() []interface{}
 }
 
 type SeedAction struct {
 	ID      string
-	Execute func(*Database) error
+	Execute func(engine any) error
 }
 
 type ModelSeeder interface {
-	SeedModel(*Database) []SeedAction
+	SeedModel(engine any) []SeedAction
 }
 
 type ORMSeeder interface {

@@ -157,6 +157,8 @@ func (conn *Connection) Reject() {
 
 // agents tracks the prompts in flight on one connection: their cancel funcs
 // by request ID, and a WaitGroup so the connection can wait for them.
+
+// MAYBE AGENTS SHOULD BE RENAMED TO PROMPTS
 type agents struct {
 	mutex   sync.Mutex
 	cancels map[string]context.CancelFunc

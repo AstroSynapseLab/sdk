@@ -37,6 +37,6 @@ type User struct {
 	Password string
 }
 
-func (u *User) Validate(token string) error {
+func (user *User) Validate(token string) error {
 	return nil
 }

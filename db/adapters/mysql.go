@@ -1,50 +1,41 @@
 package adapters
 
 import (
+	"context"
+	"database/sql"
 	"fmt"
 
 	"github.com/AstroSynapseLab/sdk/db"
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm"
+	_ "github.com/go-sql-driver/mysql"
 )
 
-type MySql struct {
-	config *database.DBConfig
-	gorm   *gorm.DB
+var _ db.Adapter = (*MySQL)(nil)
+
+type MySQL struct {
+	config *db.DBConfig
+	conn   *sql.DB
 }
 
-func NewMySQL(options ...database.DatabaseOptions) *MySql {
-	adapter := &MySql{
-		config: &database.DBConfig{},
+func NewMySQL(options ...db.DatabaseOptions) (*MySQL, error) {
+	adapter := &MySQL{
+		config: &db.DBConfig{},
 	}
 
 	for _, option := range options {
 		option(adapter.config)
 	}
+	adapter.config.Driver = db.MySQL
 
-	if adapter.config.DSN == "" && adapter.config.DBName == "" {
-		fmt.Println("Missing DSN or database configuration for MySQL adapter.")
-		return nil
+	if adapter.config.DBPort == 0 {
+		adapter.config.DBPort = 3306
 	}
 
-	gorm, err := gorm.Open(adapter.open(), &gorm.Config{})
-	if err != nil {
-		fmt.Println("Failed to open MySQL database:", err)
-		return nil
+	if err := requireFields("mysql", adapter.config); err != nil {
+		return nil, err
 	}
 
-	adapter.gorm = gorm
-	return adapter
-}
-
-func (adapter *MySql) Gorm() *gorm.DB {
-	return adapter.gorm
-}
-
-func (adapter *MySql) open() gorm.Dialector {
-	dsn := "%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local"
 	if adapter.config.DSN == "" {
-		adapter.config.DSN = fmt.Sprintf(dsn,
+		adapter.config.DSN = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local",
 			adapter.config.DBUser,
 			adapter.config.DBPass,
 			adapter.config.DBHost,
@@ -52,6 +43,32 @@ func (adapter *MySql) open() gorm.Dialector {
 			adapter.config.DBName,
 		)
 	}
-	return mysql.Open(dsn)
+
+	conn, err := sql.Open("mysql", adapter.config.DSN)
+	if err != nil {
+		return nil, fmt.Errorf("mysql: open database: %w", err)
+	}
+	if err := conn.PingContext(context.Background()); err != nil {
+		conn.Close()
+		return nil, fmt.Errorf("mysql: ping database: %w", err)
+	}
+
+	adapter.conn = conn
+	return adapter, nil
 }
 
+func (adapter *MySQL) Driver() db.Driver {
+	return db.MySQL
+}
+
+func (adapter *MySQL) DB() *sql.DB {
+	return adapter.conn
+}
+
+func (adapter *MySQL) Ping(ctx context.Context) error {
+	return adapter.conn.PingContext(ctx)
+}
+
+func (adapter *MySQL) Close() error {
+	return adapter.conn.Close()
+}

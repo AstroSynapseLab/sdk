@@ -40,11 +40,11 @@ func (ctrl RestController) Delete(path string, handler func(session *Session)) {
 }
 
 func (ctrl RestController) createHandler(path string, handler func(session *Session)) {
-	h := func(w http.ResponseWriter, r *http.Request) {
-		handler(NewSession(r, w))
+	httpHandler := func(response http.ResponseWriter, request *http.Request) {
+		handler(NewSession(request, response))
 	}
 
-	ctrl.Router.Mux.HandleFunc(path, h)
+	ctrl.Router.Mux.HandleFunc(path, httpHandler)
 }
 
 func (ctrl RestController) buildPath(method string, path string) string {
@@ -100,11 +100,11 @@ func (ctrl Controller) buildPath(method string, path string) string {
 }
 
 func (ctrl Controller) createHandler(path string, handler func(session *Session)) {
-	h := func(w http.ResponseWriter, r *http.Request) {
-		handler(NewSession(r, w))
+	httpHandler := func(response http.ResponseWriter, request *http.Request) {
+		handler(NewSession(request, response))
 	}
 
-	ctrl.Router.CurrentRoute.SubRouter.HandleFunc(path, h)
+	ctrl.Router.CurrentRoute.SubRouter.HandleFunc(path, httpHandler)
 }
 
 func (ctrl Controller) Run() {}

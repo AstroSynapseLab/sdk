@@ -15,13 +15,13 @@ type User struct {
 }
 
 func main() {
-	adapter := adapters.NewSQLite(database.WithDSN("sqlite.db"))
-	db := database.New(adapter)
+	adapter, _ := adapters.NewSQLite(db.WithDSN("sqlite.db"))
+	db := db.New(adapter)
 
-	migrations := gorm.NewGormMigrator(db)
+	migrations, _ := gorm.NewGormMigrator(db)
 	migrations.Run()
 
-	users := gorm.NewRepository[User](db)
+	users, _ := gorm.NewRepository[User](db)
 
 	allUsers, err := users.ReadAll()
 

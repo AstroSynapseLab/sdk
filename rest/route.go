@@ -45,8 +45,8 @@ func (route *Route) Map() {
 	PostPath := "POST " + route.FinalPath
 
 	if !route.isRouteMapped(PostPath, mappedPaths...) {
-		PostHandler := func(w http.ResponseWriter, r *http.Request) {
-			route.Handler.Create(NewSession(r, w))
+		PostHandler := func(response http.ResponseWriter, request *http.Request) {
+			route.Handler.Create(NewSession(request, response))
 		}
 		route.SubRouter.HandleFunc(PostPath, PostHandler)
 	}
@@ -55,8 +55,8 @@ func (route *Route) Map() {
 	GetPath := "GET " + route.FinalPath + "/{id}"
 
 	if !route.isRouteMapped(GetPath, mappedPaths...) {
-		GetHandler := func(w http.ResponseWriter, r *http.Request) {
-			route.Handler.Read(NewSession(r, w))
+		GetHandler := func(response http.ResponseWriter, request *http.Request) {
+			route.Handler.Read(NewSession(request, response))
 		}
 		route.SubRouter.HandleFunc(GetPath, GetHandler)
 	}
@@ -65,8 +65,8 @@ func (route *Route) Map() {
 	GetAllPath := "GET " + route.FinalPath
 
 	if !route.isRouteMapped(GetAllPath, mappedPaths...) {
-		GetAllHandler := func(w http.ResponseWriter, r *http.Request) {
-			route.Handler.ReadAll(NewSession(r, w))
+		GetAllHandler := func(response http.ResponseWriter, request *http.Request) {
+			route.Handler.ReadAll(NewSession(request, response))
 		}
 		route.SubRouter.HandleFunc(GetAllPath, GetAllHandler)
 	}
@@ -75,8 +75,8 @@ func (route *Route) Map() {
 	PutPath := "PUT " + route.FinalPath + "/{id}"
 
 	if !route.isRouteMapped(PutPath, mappedPaths...) {
-		PutHandler := func(w http.ResponseWriter, r *http.Request) {
-			route.Handler.Update(NewSession(r, w))
+		PutHandler := func(response http.ResponseWriter, request *http.Request) {
+			route.Handler.Update(NewSession(request, response))
 		}
 		route.SubRouter.HandleFunc(PutPath, PutHandler)
 	}
@@ -85,8 +85,8 @@ func (route *Route) Map() {
 	DeletePath := "DELETE " + route.FinalPath + "/{id}"
 
 	if !route.isRouteMapped(DeletePath, mappedPaths...) {
-		DeleteHandler := func(w http.ResponseWriter, r *http.Request) {
-			route.Handler.Destroy(NewSession(r, w))
+		DeleteHandler := func(response http.ResponseWriter, request *http.Request) {
+			route.Handler.Destroy(NewSession(request, response))
 		}
 		route.SubRouter.HandleFunc(DeletePath, DeleteHandler)
 	}

@@ -6,14 +6,14 @@ import (
 )
 
 func Logger(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Println("Running Logger Middleware for Request: ", r.URL.Path)
-		next.ServeHTTP(w, r)
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		fmt.Println("Running Logger Middleware for Request: ", request.URL.Path)
+		next.ServeHTTP(response, request)
 	})
 }
 
 func Auth(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 		fmt.Print("Running Authorization...")
 
 		secureRoutes := []string{
@@ -21,14 +21,14 @@ func Auth(next http.Handler) http.Handler {
 		}
 
 		for _, route := range secureRoutes {
-			if r.URL.Path == route {
+			if request.URL.Path == route {
 				fmt.Println("User is authorized.")
-				next.ServeHTTP(w, r)
+				next.ServeHTTP(response, request)
 				return
 			}
 		}
 
 		fmt.Println("Path is public.")
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(response, request)
 	})
 }

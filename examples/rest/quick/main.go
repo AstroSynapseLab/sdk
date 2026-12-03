@@ -121,8 +121,8 @@ func main() {
 }
 
 func AuthMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Println("Running Auth Middleware for Request: ", r.URL.Path)
-		next.ServeHTTP(w, r)
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		fmt.Println("Running Auth Middleware for Request: ", request.URL.Path)
+		next.ServeHTTP(response, request)
 	})
 }

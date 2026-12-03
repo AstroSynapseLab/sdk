@@ -13,10 +13,10 @@ type Session struct {
 	Response    http.ResponseWriter
 }
 
-func NewSession(r *http.Request, w http.ResponseWriter) *Session {
+func NewSession(request *http.Request, response http.ResponseWriter) *Session {
 	return &Session{
-		Request:  r,
-		Response: w,
+		Request:  request,
+		Response: response,
 	}
 }
 

@@ -14,7 +14,7 @@ const (
 	DefaultServerURL = "http://localhost:8080"
 )
 
-func TestMain(m *testing.M) {
+func TestMain(suite *testing.M) {
 	// Setup: start the server
 	go func() {
 		main()
@@ -24,30 +24,30 @@ func TestMain(m *testing.M) {
 	time.Sleep(time.Second * 2)
 
 	// Run the tests
-	code := m.Run()
+	code := suite.Run()
 	os.Exit(code)
 }
 
-func TestGetRequest(t *testing.T) {
+func TestGetRequest(test *testing.T) {
 	resp, err := http.Get(DefaultServerURL + "/users/1")
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 
 	expected := `{"status":true,"msg":"User with id 1"}`
 	if string(body) != expected {
-		t.Errorf("handler returned unexpected body: got %v want %v",
+		test.Errorf("handler returned unexpected body: got %v want %v",
 			string(body), expected)
 	}
 }
 
-func TestPostRequest(t *testing.T) {
+func TestPostRequest(test *testing.T) {
 	// Test successful request
 	userData := map[string]string{
 		"username": "testuser",
@@ -57,18 +57,18 @@ func TestPostRequest(t *testing.T) {
 
 	resp, err := http.Post(DefaultServerURL+"/users/create", "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 
 	expected := `{"status":true,"msg":"User testuser created"}`
 	if string(body) != expected {
-		t.Errorf("handler returned unexpected body: got %v want %v",
+		test.Errorf("handler returned unexpected body: got %v want %v",
 			string(body), expected)
 	}
 
@@ -80,17 +80,17 @@ func TestPostRequest(t *testing.T) {
 
 	resp, err = http.Post(DefaultServerURL+"/users/create", "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 	defer resp.Body.Close()
 
 	if status := resp.StatusCode; status != http.StatusBadRequest {
-		t.Errorf("handler returned wrong status code: got %v want %v",
+		test.Errorf("handler returned wrong status code: got %v want %v",
 			status, http.StatusBadRequest)
 	}
 }
 
-func TestPutRequest(t *testing.T) {
+func TestPutRequest(test *testing.T) {
 	// Test successful request
 	post := map[string]string{
 		"title":   "testtitle",
@@ -101,18 +101,18 @@ func TestPutRequest(t *testing.T) {
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 
 	expected := `{"status":true,"msg":"User 1 updated post 1"}`
 	if string(body) != expected {
-		t.Errorf("handler returned unexpected body: got %v want %v",
+		test.Errorf("handler returned unexpected body: got %v want %v",
 			string(body), expected)
 	}
 
@@ -124,37 +124,37 @@ func TestPutRequest(t *testing.T) {
 	req, _ = http.NewRequest(http.MethodPut, DefaultServerURL+"/users/1/post/1/update", bytes.NewBuffer(bytesRepresentation))
 	resp, err = client.Do(req)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 	defer resp.Body.Close()
 
 	if status := resp.StatusCode; status != http.StatusBadRequest {
-		t.Errorf("handler returned wrong status code: got %v want %v",
+		test.Errorf("handler returned wrong status code: got %v want %v",
 			status, http.StatusBadRequest)
 	}
 }
 
-func TestDeleteRequest(t *testing.T) {
+func TestDeleteRequest(test *testing.T) {
 	req, err := http.NewRequest("DELETE", DefaultServerURL+"/users/1", nil)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		t.Fatal(err)
+		test.Fatal(err)
 	}
 
 	expected := `{"status":true,"msg":"User 1 deleted"}`
 	if string(body) != expected {
-		t.Errorf("handler returned unexpected body: got %v want %v",
+		test.Errorf("handler returned unexpected body: got %v want %v",
 			string(body), expected)
 	}
 }

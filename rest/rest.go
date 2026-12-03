@@ -72,7 +72,7 @@ func (router *Router) Controller(ctrl RestHandler) {
 	router.CurrentRoute.Map()
 }
 
-func (router *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+func (router *Router) ServeHTTP(response http.ResponseWriter, req *http.Request) {
 	handler := router.HTTPHandler
 
 	if handler == nil {
@@ -83,35 +83,35 @@ func (router *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		handler = StripSlash(handler)
 	}
 
-	handler.ServeHTTP(w, req)
+	handler.ServeHTTP(response, req)
 }
 
 func StripSlash(next http.Handler) http.Handler {
-	fn := func(w http.ResponseWriter, r *http.Request) {
-		path := r.URL.Path
+	handler := func(response http.ResponseWriter, request *http.Request) {
+		path := request.URL.Path
 
 		if len(path) > 1 && path[len(path)-1] == '/' {
-			r.URL.Path = path[:len(path)-1]
+			request.URL.Path = path[:len(path)-1]
 		}
 
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(response, request)
 	}
 
-	return http.HandlerFunc(fn)
+	return http.HandlerFunc(handler)
 }
 
 func RedirectSlash(next http.Handler) http.Handler {
-	fn := func(w http.ResponseWriter, r *http.Request) {
-		path := r.URL.Path
+	handler := func(response http.ResponseWriter, request *http.Request) {
+		path := request.URL.Path
 
 		if len(path) > 1 && path[len(path)-1] == '/' {
-			r.URL.Path = path[:len(path)-1]
-			http.Redirect(w, r, r.URL.String(), http.StatusMovedPermanently)
+			request.URL.Path = path[:len(path)-1]
+			http.Redirect(response, request, request.URL.String(), http.StatusMovedPermanently)
 			return
 		}
 
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(response, request)
 	}
 
-	return http.HandlerFunc(fn)
+	return http.HandlerFunc(handler)
 }

@@ -16,26 +16,31 @@ type Repository[T any] struct {
 	deletedAtQuery string
 }
 
-func NewRepository[T any](db *database.Database) *Repository[T] {
-	repo := &Repository[T]{
-		DB:             db.Adapter.Gorm(),
+func NewRepository[T any](database *db.Database) (*Repository[T], error) {
+	db, err := Open(database)
+	if err != nil {
+		return nil, err
+	}
+
+	repository := &Repository[T]{
+		DB:             db,
 		deletedAtQuery: "%s.deleted_at IS NULL",
 	}
-	return repo
+	return repository, nil
 }
 
-func (repo *Repository[T]) Create(newRecord T) (*T, error) {
-	err := repo.DB.Create(&newRecord).Error
+func (repository *Repository[T]) Create(newRecord T) (*T, error) {
+	err := repository.DB.Create(&newRecord).Error
 	if err != nil {
 		return nil, err
 	}
 	return &newRecord, nil
 }
 
-func (repo *Repository[T]) ReadAll() ([]T, error) {
+func (repository *Repository[T]) ReadAll() ([]T, error) {
 	records := []T{}
 
-	err := repo.DB.Find(&records).Error
+	err := repository.DB.Find(&records).Error
 	if err != nil {
 		return nil, err
 	}
@@ -43,9 +48,9 @@ func (repo *Repository[T]) ReadAll() ([]T, error) {
 	return records, nil
 }
 
-func (repo *Repository[T]) Read(ID uint) (*T, error) {
+func (repository *Repository[T]) Read(ID uint) (*T, error) {
 	var record T
-	err := repo.DB.First(&record, ID).Error
+	err := repository.DB.First(&record, ID).Error
 	if err != nil {
 		return nil, err
 	}
@@ -53,18 +58,18 @@ func (repo *Repository[T]) Read(ID uint) (*T, error) {
 	return &record, nil
 }
 
-func (repo *Repository[T]) Update(ID uint, updatedFields T) (*T, error) {
+func (repository *Repository[T]) Update(ID uint, updatedFields T) (*T, error) {
 	if ID == 0 {
 		return nil, fmt.Errorf("invalid ID provided")
 	}
 
 	var record T
-	err := repo.DB.First(&record, ID).Error
+	err := repository.DB.First(&record, ID).Error
 	if err != nil {
 		return nil, err
 	}
 
-	err = repo.DB.Model(&record).Where("id = ?", ID).Updates(updatedFields).Error
+	err = repository.DB.Model(&record).Where("id = ?", ID).Updates(updatedFields).Error
 	if err != nil {
 		return nil, err
 	}
@@ -72,16 +77,16 @@ func (repo *Repository[T]) Update(ID uint, updatedFields T) (*T, error) {
 	return &record, nil
 }
 
-func (repo *Repository[T]) Delete(ID uint) error {
+func (repository *Repository[T]) Delete(ID uint) error {
 	if ID == 0 {
 		return fmt.Errorf("invalid ID provided")
 	}
 
 	var record T
-	err := repo.DB.First(&record, ID).Error
+	err := repository.DB.First(&record, ID).Error
 	if err != nil {
 		return err
 	}
 
-	return repo.DB.Delete(&record).Error
+	return repository.DB.Delete(&record).Error
 }

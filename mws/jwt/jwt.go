@@ -21,36 +21,36 @@ var PublicRoutes = []string{
 }
 
 func Middleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 
-		if routeIsPublic(r.URL.Path) {
-			next.ServeHTTP(w, r)
+		if routeIsPublic(request.URL.Path) {
+			next.ServeHTTP(response, request)
 			return
 		}
 
-		if r.Header.Get("Authorization") == "" {
-			w.WriteHeader(http.StatusUnauthorized)
+		if request.Header.Get("Authorization") == "" {
+			response.WriteHeader(http.StatusUnauthorized)
 		}
 
-		bearerToken, err := getBearerToken(r)
+		bearerToken, err := getBearerToken(request)
 		if err != nil {
-			w.WriteHeader(http.StatusUnauthorized)
+			response.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 
 		if Validator == nil {
 			fmt.Println("no validator")
-			w.WriteHeader(http.StatusUnauthorized)
+			response.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 
 		err = Validator.Validate(bearerToken)
 		if err != nil {
-			w.WriteHeader(http.StatusUnauthorized)
+			response.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(response, request)
 	})
 }
 
@@ -66,8 +66,8 @@ func routeIsPublic(route string) bool {
 	return isPublic
 }
 
-func getBearerToken(r *http.Request) (string, error) {
-	headerParts := strings.Split(r.Header.Get("Authorization"), " ")
+func getBearerToken(request *http.Request) (string, error) {
+	headerParts := strings.Split(request.Header.Get("Authorization"), " ")
 
 	if len(headerParts) == 2 && strings.EqualFold(headerParts[0], "Bearer") {
 		return headerParts[1], nil
